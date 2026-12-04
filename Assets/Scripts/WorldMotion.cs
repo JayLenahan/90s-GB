@@ -91,7 +91,7 @@ namespace PocketWilds
             }
             if(p.target!=null)
             {
-                int blink=(int)(Time.unscaledTime*2+p.x)%4;
+                int blink=(int)(Time.unscaledTime*.5f+p.x)%4;
                 Fill(x+p.w*16-8,y+8,2,2,blink==0?C(223,161,97):C(58,108,120));
             }
         }
@@ -99,7 +99,7 @@ namespace PocketWilds
         {
             // This rectangle and the movement threshold use the same single grid cell.
             float x=p.DoorX*16-cx,y=p.DoorY*16-cy;
-            float open=openingDoor==p?Mathf.Clamp01((Time.unscaledTime-doorStarted)/.2f):0;
+            float open=openingDoor==p?Mathf.Clamp01((Time.unscaledTime-doorStarted)/.4f):0;
             Fill(x,y,16,16,C(24,33,49));
             Fill(x,y,16,2,C(101,198,201));
             Fill(x,y+2,1,14,C(122,147,158));Fill(x+15,y+2,1,14,C(122,147,158));
@@ -117,7 +117,7 @@ namespace PocketWilds
         IEnumerator EnterDoor(Prop door)
         {
             mode="transition";openingDoor=door;doorStarted=Time.unscaledTime;
-            yield return new WaitForSeconds(.22f);
+            yield return new WaitForSeconds(.42f);
             walkFrom=new Vector2(state.x,state.y);state.x=door.DoorX;state.y=door.DoorY;walkStart=Time.unscaledTime;
             yield return new WaitForSeconds(StepTime+.04f);
             for(int i=1;i<=4;i++){transitionFade=i/4f;yield return new WaitForSeconds(.025f);}

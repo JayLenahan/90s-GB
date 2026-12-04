@@ -9,7 +9,7 @@ public static class RegionValidation
     {
         int doors=0,links=0;
         var rustleFrames=new HashSet<int>();
-        for(int i=0;i<4;i++)rustleFrames.Add(EnvironmentAnimation.GrassFrame(10+i*.14f+.01f,3,5,10));
+        for(int i=0;i<4;i++)rustleFrames.Add(EnvironmentAnimation.GrassFrame(10+i*(EnvironmentAnimation.RustleDuration/4)+.01f,3,5,10));
         if(rustleFrames.Count!=4||!rustleFrames.Contains(4)||!rustleFrames.Contains(7))throw new Exception("Grass must play the full four-frame footstep reaction");
         if(EnvironmentAnimation.GrassFrame(11,3,5,10)>=4)throw new Exception("Grass must settle back to wind animation");
         foreach(var area in Region.Areas.Values)
