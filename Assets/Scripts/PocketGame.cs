@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace PocketWilds
 {
-    public class PocketGame : MonoBehaviour
+    public partial class PocketGame : MonoBehaviour
     {
-        readonly Color light = new Color32(155, 188, 15, 255);
-        readonly Color mid = new Color32(139, 172, 15, 255);
-        readonly Color dark = new Color32(48, 98, 48, 255);
-        readonly Color ink = new Color32(15, 56, 15, 255);
+        readonly Color light = new Color32(224, 239, 177, 255);
+        readonly Color mid = new Color32(145, 174, 105, 255);
+        readonly Color dark = new Color32(71, 102, 74, 255);
+        readonly Color ink = new Color32(32, 56, 47, 255);
         readonly string[] species = { "Spriglet", "Embercub", "Ripplefin" };
         GameState state = new GameState();
         Creature wild;
@@ -35,7 +35,7 @@ namespace PocketWilds
             else
             {
                 World();
-                if (mode == "world") WorldInput();
+                if (mode == "region") RegionMap();
                 if (mode == "menu") Menu();
                 if (mode == "message")
                 {
@@ -50,11 +50,11 @@ namespace PocketWilds
         {
             Label(28, 30, 280, 30, "POCKET WILDS", heading);
             Label(30, 60, 270, 30, "A Game Boy inspired creature adventure");
-            Monster(130, 102, 0, 4);
-            if (Btn(80, 184, 160, 25, "New adventure")) { state = new GameState(); active = 0; mode = "starter"; }
+            Atlas(Resources.Load<Texture2D>("Art/WorldAtlas"), 4, new Rect(116, 87, 88, 88));
+            if (Btn(80, 184, 160, 25, "New adventure")) { state = new GameState(); active = 0; mode = "world"; ResetWalk(); }
             if (Btn(80, 216, 160, 25, "Continue adventure"))
             {
-                try { state = GameState.Load(); active = Mathf.Max(0, state.party.FindIndex(c => c.hp > 0)); mode = state.party.Count == 0 ? "starter" : "world"; }
+                try { state = GameState.Load(); active = Mathf.Max(0, state.party.FindIndex(c => c.hp > 0)); mode = "world"; ResetWalk(); }
                 catch (Exception e) { message = "Could not load save: " + e.Message; }
             }
             Label(12, 250, 296, 36, message);
@@ -74,65 +74,6 @@ namespace PocketWilds
                 }
             }
             Label(18, 220, 286, 50, "Arrow keys / WASD: walk\nZ / Enter: interact • Esc: party and save\nMouse: select menu and battle actions");
-        }
-
-        bool Blocked(int x, int y) => x <= 0 || x >= 19 || y <= 0 || y >= 17 || (y >= 9 && y <= 11 && ((x >= 3 && x <= 6) || (x >= 13 && x <= 16)));
-        bool Grass(int x, int y) => y >= 2 && y <= 7 && (x < 9 || x > 11);
-
-        void World()
-        {
-            for (int y = 0; y < 18; y++) for (int x = 0; x < 20; x++)
-            {
-                int px = x * 16, py = y * 13 + 20;
-                Fill(px, py, 16, 13, Grass(x, y) ? mid : light);
-                if (Blocked(x, y)) { Fill(px + 1, py + 1, 14, 11, dark); Fill(px + 4, py + 3, 8, 7, ink); }
-                else if (Grass(x, y))
-                {
-                    Fill(px + 3, py + 5, 2, 5, dark); Fill(px + 8, py + 2, 2, 7, dark); Fill(px + 12, py + 7, 2, 4, dark);
-                }
-            }
-            Label(2, 0, 220, 20, state.y < 9 ? "FERN ROUTE" : "MOSSBANK TOWN");
-            Label(248, 0, 72, 20, "Esc: Menu");
-            Fill(9 * 16, 12 * 13 + 20, 16, 13, ink);
-            var white = new GUIStyle(text); white.normal.textColor = light;
-            Label(9 * 16 + 3, 12 * 13 + 18, 16, 18, "+", white);
-            Fill(state.x * 16 + 4, state.y * 13 + 21, 8, 5, ink);
-            Fill(state.x * 16 + 2, state.y * 13 + 26, 12, 5, dark);
-            Fill(state.x * 16 + 3, state.y * 13 + 31, 4, 2, ink);
-            Fill(state.x * 16 + 9, state.y * 13 + 31, 4, 2, ink);
-            Label(8, 258, 310, 30, "Move: arrows / WASD   Interact: Z / Enter");
-        }
-
-        void WorldInput()
-        {
-            var e = Event.current;
-            if (e.type != EventType.KeyDown) return;
-            if (e.keyCode == KeyCode.Escape) { mode = "menu"; e.Use(); return; }
-            if (e.keyCode == KeyCode.Z || e.keyCode == KeyCode.Return)
-            {
-                if (Math.Abs(state.x - 9) + Math.Abs(state.y - 12) <= 1)
-                {
-                    foreach (var c in state.party) c.hp = c.MaxHp;
-                    state.capsules = Mathf.Max(10, state.capsules);
-                    Say("Your party is rested. Capsules refilled. Good luck on Fern Route!");
-                }
-                else Say("Mossbank sign: wild creatures hide in northern grass. Weaken them before using a capsule!");
-                e.Use(); return;
-            }
-            int dx = 0, dy = 0;
-            if (e.keyCode == KeyCode.LeftArrow || e.keyCode == KeyCode.A) dx = -1;
-            if (e.keyCode == KeyCode.RightArrow || e.keyCode == KeyCode.D) dx = 1;
-            if (e.keyCode == KeyCode.UpArrow || e.keyCode == KeyCode.W) dy = -1;
-            if (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.S) dy = 1;
-            if ((dx == 0 && dy == 0) || Time.unscaledTime < nextMove) return;
-            e.Use(); nextMove = Time.unscaledTime + .12f;
-            if (Blocked(state.x + dx, state.y + dy)) return;
-            state.x += dx; state.y += dy;
-            if (Grass(state.x, state.y) && UnityEngine.Random.value < .18f)
-            {
-                wild = new Creature(species[UnityEngine.Random.Range(0, 3)], UnityEngine.Random.Range(3, 7));
-                message = "A wild " + wild.species + " appeared!"; mode = "battle";
-            }
         }
 
         void Battle()
@@ -197,20 +138,22 @@ namespace PocketWilds
             else
             {
                 foreach (var c in state.party) c.hp = c.MaxHp;
-                state.x = 10; state.y = 13;
+                state.area = "mossbank"; state.x = 19; state.y = 23; ResetWalk();
                 Say("Your party fainted. You returned to Mossbank and recovered.");
             }
         }
 
         void Menu()
         {
-            Panel(22, 26, 276, 226);
+            Panel(22, 26, 276, 246);
             Label(34, 35, 250, 26, "YOUR COMPANIONS", heading);
             for (int i = 0; i < state.party.Count; i++)
             {
                 var c = state.party[i];
                 if (Btn(34, 68 + i * 21, 250, 20, (i == active ? "> " : "") + c.species + "  Lv " + c.level + "   HP " + c.hp + "/" + c.MaxHp) && c.hp > 0) active = i;
             }
+            if (state.party.Count == 0) Label(34, 72, 248, 75, "World exploration build. Creature designs and encounters are on hold. Explore all four towns, talk to locals, and enter the buildings.");
+            if (Btn(34, 236, 250, 24, "Region map [M]")) mode = "region";
             if (Btn(34, 202, 120, 30, "Save game"))
             {
                 try { state.Save(); Say("Adventure saved."); }
@@ -234,6 +177,14 @@ namespace PocketWilds
         void Panel(int x, int y, int w, int h) { Fill(x, y, w, h, ink); Fill(x + 2, y + 2, w - 4, h - 4, light); }
         void Fill(float x, float y, float w, float h, Color color) { GUI.color = color; GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture); GUI.color = Color.white; }
         void Label(int x, int y, int w, int h, string value, GUIStyle style = null) => GUI.Label(new Rect(x, y, w, h), value, style ?? text);
-        bool Btn(int x, int y, int w, int h, string value) => GUI.Button(new Rect(x, y, w, h), value, button);
+        bool Btn(int x, int y, int w, int h, string value)
+        {
+            var rect = new Rect(x,y,w,h);
+            Fill(x,y,w,h,ink);
+            Fill(x+1,y+1,w-2,h-2,rect.Contains(Event.current.mousePosition)?mid:light);
+            var style = new GUIStyle(text) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            GUI.Label(rect,value,style);
+            return GUI.Button(rect,GUIContent.none,GUIStyle.none);
+        }
     }
 }

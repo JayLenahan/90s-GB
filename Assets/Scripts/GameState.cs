@@ -22,7 +22,8 @@ namespace PocketWilds
     [Serializable]
     public class GameState
     {
-        public int version = 1, x = 10, y = 13, capsules = 10, wins;
+        public int version = 2, x = 19, y = 23, capsules = 10, wins;
+        public string area = "mossbank";
         public List<Creature> party = new List<Creature>();
         public static string SavePath => Path.Combine(Application.persistentDataPath, "pocket-wilds.json");
         public void Save()
@@ -36,8 +37,9 @@ namespace PocketWilds
         {
             if (!File.Exists(SavePath)) return new GameState();
             var state = JsonUtility.FromJson<GameState>(File.ReadAllText(SavePath));
-            if (state == null || state.version != 1 || state.party == null || state.party.Count > 6 ||
-                state.x < 1 || state.x > 18 || state.y < 1 || state.y > 16 || state.capsules < 0)
+            if (state != null && state.version == 1) { state.version = 2; state.area = "mossbank"; state.x = 19; state.y = 23; }
+            if (state == null || state.version != 2 || state.party == null || state.party.Count > 6 ||
+                state.area == null || !Region.Areas.ContainsKey(state.area) || !Region.Areas[state.area].Walkable(state.x, state.y) || state.capsules < 0)
                 throw new InvalidDataException("Save data is invalid.");
             foreach (var c in state.party)
                 if (c == null || c.level < 1 || c.level > 100 || c.hp < 0 || c.hp > c.MaxHp)
