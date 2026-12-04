@@ -8,6 +8,10 @@ public static class RegionValidation
     public static void Run()
     {
         int doors=0,links=0;
+        var rustleFrames=new HashSet<int>();
+        for(int i=0;i<4;i++)rustleFrames.Add(EnvironmentAnimation.GrassFrame(10+i*.14f+.01f,3,5,10));
+        if(rustleFrames.Count!=4||!rustleFrames.Contains(4)||!rustleFrames.Contains(7))throw new Exception("Grass must play the full four-frame footstep reaction");
+        if(EnvironmentAnimation.GrassFrame(11,3,5,10)>=4)throw new Exception("Grass must settle back to wind animation");
         foreach(var area in Region.Areas.Values)
         {
             Vector2Int start=area.exits.Count>0?new Vector2Int(area.exits[0].x,area.exits[0].y):new Vector2Int(7,11);
@@ -28,8 +32,12 @@ public static class RegionValidation
             {
                 if(p.target!=null)
                 {
-                    if(!seen.Contains(new Vector2Int(p.x+1,p.y+p.h)))throw new Exception(area.id+": unreachable door "+p.words);
+                    if(!seen.Contains(new Vector2Int(p.DoorX,p.ApproachY)))throw new Exception(area.id+": unreachable door "+p.words);
                     if(!Region.Areas[p.target].Walkable(p.tx,p.ty))throw new Exception("Blocked interior spawn");
+                    if(!area.Walkable(p.DoorX,p.DoorY))throw new Exception("Door threshold is blocked");
+                    if(area.Walkable(p.DoorX-1,p.DoorY)||area.Walkable(p.DoorX+1,p.DoorY))throw new Exception("Facade must block movement beside doorway");
+                    var room=Region.Areas[p.target];
+                    if(!room.exits.Exists(e=>e.target==area.id && e.tx==p.DoorX && e.ty==p.ApproachY))throw new Exception("Door return position is misaligned");
                     doors++;
                 }
                 else if(p.words!=null)

@@ -7,7 +7,7 @@ Original Game Boy Color inspired RPG world for Unity **6000.3.22f1**.
 Open this folder in Unity Hub, open `Assets/Scenes/Main.unity`, and press Play. Choose **New adventure** to start in Mossbank. A standalone Mac build is also generated locally at `Builds/PocketWilds.app` (not tracked in Git).
 
 - **WASD / arrows:** walk; hold to keep moving.
-- **Z / Enter / Space:** face a person or sign to interact. Face north at the center of a building's front wall to enter.
+- **Z / Enter / Space:** face a person or kiosk to interact. Walk north into the cyan-framed doorway to enter automatically (Z also opens it when aligned).
 - **Z / Enter:** advance dialogue.
 - **M:** region map. **Escape:** party/save menu.
 - Walk through a room's bottom-center doorway to leave.
@@ -41,11 +41,15 @@ Seven compact outdoor maps (24×24 towns, 24×32 vertical routes, and a 32×24 r
 
 ## Art and implementation
 
-Current color screenshots: `Docs/PreviewsColor/`. The earlier monochrome screenshots in `Docs/Previews/` are historical.
+Current screenshots and animation previews: `Docs/PreviewsFuture/`. Earlier color and monochrome captures in `Docs/PreviewsColor/` and `Docs/Previews/` are historical.
 
-The active sprite sheets are `Assets/Resources/Art/WorldColor.png` and `PeopleColor.png`, generated using the supplied Gold-era screenshots as style references. Runtime atlas slicing samples native-size sprites (16×20 people, 32×32 props, 64×64 buildings), uses point filtering, and renders a 160×144-style world viewport. Trees form dense borders; paths use stippled tiles; water is blue with animated ripples and rocky bank edges. The palette is full color with no green screen tint. UI panels are cream with blue accents. See `Docs/Art/ColorGeneration.md` for the prompts and provenance. Original green atlases are retained as historical assets.
+The active world sheet is `Assets/Resources/Art/WorldFuture.png`: muted steel architecture, solar roofs, cyan terminals, and jade vegetation. `PeopleColor.png` supplies human sprites; `EnvironmentMotion.png` supplies grass, ripple and flower frames. The built-in image-generation tool produced these original assets. See `Docs/Art/FutureMotion.md` for the prompts and the inspected FireRed/Gold references.
 
-`Region.cs` defines map geometry, connections, interiors and dialogue. `WorldView.cs` handles scrolling, sprite rendering, movement, interactions and the region map. Collision follows each object's rectangular footprint. Rendering currently uses IMGUI; this is an exploration milestone, not a finished RPG engine or campaign.
+The world remains on a 160×144-style viewport with point-filtered pixel art. Grass sways and plays a local four-frame reaction when stepped on; foreground leaves obscure boots. Water ripples, flowers, canopy tips, information kiosks, energy fountains and beacon lights animate. The palette is darker and more restrained, with high-contrast characters.
+
+Every building has exactly one cyan-framed door tile. Art, collision, entry animation and return position share that coordinate. Walking into the adjacent facade stays blocked. Sliding panels open before the player steps inside, followed by a brief fade.
+
+`Region.cs` defines map geometry, connections, interiors and dialogue. `WorldView.cs` handles scrolling, sprite rendering, movement, interactions and the region map. `WorldMotion.cs` handles environmental motion and animated door entry. Collision follows each object's rectangular footprint. Rendering currently uses IMGUI; this is an exploration milestone, not a finished RPG engine or campaign.
 
 ## Saves
 
@@ -55,10 +59,10 @@ Manual local JSON save: `Application.persistentDataPath/pocket-wilds.json`. Vers
 
 Unity batch entry points:
 
-- `ProjectSetup.Validate`: level growth, JSON round trip, all map exits and arrival tiles, all building entrances, interaction reachability, and area persistence.
+- `ProjectSetup.Validate`: level growth, JSON round trip, all map exits and arrival tiles, all building entrances, blocked adjacent facade tiles, aligned exit positions, grass reaction lifecycle, interaction reachability, and area persistence.
 - `ProjectSetup.Build`: runs validation and builds the development Mac application.
 - `ProjectSetup.Create`: recreates the initial scene; use only when intentionally resetting it.
 
-Development builds accept `--capture-tour /absolute/output/folder` to render screenshots of all outdoor areas, a room, and the region map. This option is excluded from release builds.
+Development builds accept `--capture-tour /absolute/output/folder` to render screenshots of all outdoor areas, a room, and the region map. `--capture-motion /absolute/output/folder` additionally checks all 15 actual door-entry/return flows and records grass and door animation frames. These options are excluded from release builds.
 
 Source remote: https://github.com/JayLenahan/90s-GB.git

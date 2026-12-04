@@ -12,6 +12,10 @@ namespace PocketWilds
         public string words, target;
         public int tx, ty;
         public bool person;
+        public int DoorX => x + 2;
+        public int DoorY => y + h - 1;
+        public int ApproachY => y + h;
+        public bool IsDoor(int px,int py) => target != null && px == DoorX && py == DoorY;
         public Prop(int x, int y, int w, int h, int art, bool solid = true, string words = null)
         { this.x=x; this.y=y; this.w=w; this.h=h; this.art=art; this.solid=solid; this.words=words; }
     }
@@ -40,7 +44,7 @@ namespace PocketWilds
         public bool Walkable(int x,int y)
         {
             if(x<0||y<0||x>=width||y>=height||(tiles[x,y]==Ground.Water||tiles[x,y]==Ground.Wall)) return false;
-            foreach(var p in props) if(p.solid&&x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h) return false;
+            foreach(var p in props) if(p.solid&&x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h && !p.IsDoor(x,y)) return false;
             return true;
         }
     }
@@ -72,8 +76,8 @@ namespace PocketWilds
             room.Rect(0,1,1,8,Ground.Wall);room.Rect(9,1,1,8,Ground.Wall);
             room.Add(1,1,2,2,11);room.Add(7,1,1,1,9);room.Add(7,5,1,1,9);
             room.Person(4,3,npc,words);p.target=id;p.tx=4;p.ty=7;
-            town.Rect(x+1,y+4,2,2,Ground.Path);
-            room.Rect(4,9,1,1,Ground.Path);room.exits.Add(new Exit(4,9,town.id,x+1,y+4));
+            town.Rect(p.DoorX,y+4,1,2,Ground.Path);
+            room.Rect(4,9,1,1,Ground.Path);room.exits.Add(new Exit(4,9,town.id,p.DoorX,p.ApproachY));
         }
         static Dictionary<string,Area> Build()
         {

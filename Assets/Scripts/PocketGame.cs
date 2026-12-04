@@ -5,9 +5,9 @@ namespace PocketWilds
 {
     public partial class PocketGame : MonoBehaviour
     {
-        readonly Color light = new Color32(250, 250, 235, 255);
-        readonly Color mid = new Color32(118, 174, 239, 255);
-        readonly Color dark = new Color32(59, 81, 134, 255);
+        readonly Color light = new Color32(190, 201, 207, 255);
+        readonly Color mid = new Color32(83, 157, 172, 255);
+        readonly Color dark = new Color32(50, 70, 105, 255);
         readonly Color ink = new Color32(31, 32, 48, 255);
         readonly string[] species = { "Spriglet", "Embercub", "Ripplefin" };
         GameState state = new GameState();
@@ -50,7 +50,7 @@ namespace PocketWilds
         {
             Label(28, 30, 280, 30, "POCKET WILDS", heading);
             Label(30, 60, 270, 30, "A Game Boy inspired creature adventure");
-            Atlas(Resources.Load<Texture2D>("Art/WorldColor"), 4, new Rect(116, 87, 88, 88));
+            Atlas(Resources.Load<Texture2D>("Art/WorldFuture"), 4, new Rect(116, 87, 88, 88));
             if (Btn(80, 184, 160, 25, "New adventure")) { state = new GameState(); active = 0; mode = "world"; ResetWalk(); }
             if (Btn(80, 216, 160, 25, "Continue adventure"))
             {
