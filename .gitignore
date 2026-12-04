@@ -1,0 +1,12 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uilds/
+/[Ll]ogs/
+/UserSettings/
+.vs/
+.vscode/
+*.csproj
+*.sln
+*.slnx
+.DS_Store
