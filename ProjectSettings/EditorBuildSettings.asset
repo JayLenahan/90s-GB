@@ -8,5 +8,68 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Main.unity
     guid: 83faaad33968242bbac6fb60fd716a34
+  - enabled: 1
+    path: Assets/Scenes/Towns/alderwick.unity
+    guid: e5e895f10d63641aa97f7e2ad636e487
+  - enabled: 1
+    path: Assets/Scenes/Towns/flintvale.unity
+    guid: 61126074ec97c4206a60ac0c29db4d32
+  - enabled: 1
+    path: Assets/Scenes/Towns/bellwater.unity
+    guid: 5adb98697702b421b9b0de120dfc070f
+  - enabled: 1
+    path: Assets/Scenes/Routes/orchard.unity
+    guid: 9f645dba67fa5464f96b7710c6825b03
+  - enabled: 1
+    path: Assets/Scenes/Routes/pinewatch.unity
+    guid: d732411ec7911475f9fad493a6a8265d
+  - enabled: 1
+    path: Assets/Scenes/Routes/riverwalk.unity
+    guid: bc14d03204897427db7aba9ceef76e2d
+  - enabled: 1
+    path: Assets/Scenes/Interiors/mossbank-home.unity
+    guid: 72a0c44a1978340b9972def52e93b53a
+  - enabled: 1
+    path: Assets/Scenes/Interiors/mossbank-gardener.unity
+    guid: a2e04bf5a019241ee96bf21232bf71d5
+  - enabled: 1
+    path: Assets/Scenes/Interiors/mossbank-study.unity
+    guid: 79f0ff9fe7423414092a38ed3a85aa31
+  - enabled: 1
+    path: Assets/Scenes/Interiors/mossbank-clinic.unity
+    guid: a7d45fbe791ec48e1b6d52fe48f288c4
+  - enabled: 1
+    path: Assets/Scenes/Interiors/alderwick-shop.unity
+    guid: b2d1406813dda4c7ba5fc7e1f57ce327
+  - enabled: 1
+    path: Assets/Scenes/Interiors/alderwick-clinic.unity
+    guid: a902eb993286546308d2458484431132
+  - enabled: 1
+    path: Assets/Scenes/Interiors/alderwick-home.unity
+    guid: f201094e97c7c42d28277e13b924e45c
+  - enabled: 1
+    path: Assets/Scenes/Interiors/alderwick-guild.unity
+    guid: 2f535aa1dd87441069558e53f88416d5
+  - enabled: 1
+    path: Assets/Scenes/Interiors/flintvale-clinic.unity
+    guid: 5c42ccf66de8c42369b09e88e8ab3b93
+  - enabled: 1
+    path: Assets/Scenes/Interiors/flintvale-hall.unity
+    guid: 40e064e6aeccf43ef8922513246d4a78
+  - enabled: 1
+    path: Assets/Scenes/Interiors/flintvale-home.unity
+    guid: d7c24a1beb9e747a68faf29ab086cbb6
+  - enabled: 1
+    path: Assets/Scenes/Interiors/flintvale-shop.unity
+    guid: 45974ad8b83934134a05d361c88f10b1
+  - enabled: 1
+    path: Assets/Scenes/Interiors/bellwater-clinic.unity
+    guid: bfdc1ec725d564993a5f6e8db7c4d887
+  - enabled: 1
+    path: Assets/Scenes/Interiors/bellwater-exchange.unity
+    guid: 6ba408095e8324f8a9edaa36251ca278
+  - enabled: 1
+    path: Assets/Scenes/Interiors/bellwater-home.unity
+    guid: e14b914f4477d4f7fa76e8fe98256af8
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

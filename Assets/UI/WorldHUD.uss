@@ -1,0 +1,16 @@
+#screen { position: absolute; left: 0; right: 0; top: 0; bottom: 0; color: rgb(211,223,218); }
+.overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(15,24,36,0.7); display: none; }
+.card { width: 242px; padding: 15px; background-color: rgb(35,48,63); border-width: 2px; border-color: rgb(91,156,162); }
+.heading { font-size: 18px; -unity-font-style: bold; margin-bottom: 8px; white-space: normal; }
+.eyebrow { font-size: 10px; color: rgb(107,191,189); margin-bottom: 12px; }
+.body { font-size: 11px; white-space: normal; margin-bottom: 8px; }
+.hint { font-size: 9px; white-space: normal; color: rgb(159,181,183); margin-top: 10px; }
+Button { height: 25px; background-color: rgb(53,75,91); color: rgb(222,232,222); border-width: 1px; border-color: rgb(100,146,157); margin-top: 4px; -unity-font-style: bold; }
+Button:hover { background-color: rgb(69,106,119); }
+Button:focus { border-color: rgb(214,171,110); }
+.dialogue { display: none; position: absolute; bottom: 8px; left: 8px; right: 8px; padding: 10px; background-color: rgb(35,48,63); border-width: 2px; border-color: rgb(91,156,162); }
+.speaker { color: rgb(223,180,121); font-size: 11px; -unity-font-style: bold; margin-bottom: 5px; }
+.dialogue Button { align-self: flex-end; width: 140px; height: 20px; }
+.map-card { width: 284px; }
+.map-text { font-size: 11px; white-space: normal; margin-bottom: 10px; }
+#fade { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgb(12,18,27); opacity: 0; }

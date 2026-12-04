@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d62b25d91f6d4e6bbf3baa907da6957, type: 3}
+  m_Name: SceneCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::PocketWilds.SceneCatalog
+  areas:
+  - id: mossbank
+    scene: Main
+    label: "Mossbank \xB7 Garden District"
+    town: 1
+    exterior: 1
+  - id: alderwick
+    scene: alderwick
+    label: "Alderwick \xB7 Market Square"
+    town: 1
+    exterior: 1
+  - id: flintvale
+    scene: flintvale
+    label: "Flintvale \xB7 Workshop Yard"
+    town: 1
+    exterior: 1
+  - id: bellwater
+    scene: bellwater
+    label: "Bellwater \xB7 Dock Street"
+    town: 1
+    exterior: 1
+  - id: orchard
+    scene: orchard
+    label: Orchard Way
+    town: 0
+    exterior: 1
+  - id: pinewatch
+    scene: pinewatch
+    label: Pinewatch Trail
+    town: 0
+    exterior: 1
+  - id: riverwalk
+    scene: riverwalk
+    label: Riverwalk
+    town: 0
+    exterior: 1
+  - id: mossbank-home
+    scene: mossbank-home
+    label: Your home
+    town: 0
+    exterior: 0
+  - id: mossbank-gardener
+    scene: mossbank-gardener
+    label: Seedkeeper home
+    town: 0
+    exterior: 0
+  - id: mossbank-study
+    scene: mossbank-study
+    label: Field study house
+    town: 0
+    exterior: 0
+  - id: mossbank-clinic
+    scene: mossbank-clinic
+    label: Mossbank clinic
+    town: 0
+    exterior: 0
+  - id: alderwick-shop
+    scene: alderwick-shop
+    label: Seed & Sundry
+    town: 0
+    exterior: 0
+  - id: alderwick-clinic
+    scene: alderwick-clinic
+    label: Alderwick clinic
+    town: 0
+    exterior: 0
+  - id: alderwick-home
+    scene: alderwick-home
+    label: Weaver home
+    town: 0
+    exterior: 0
+  - id: alderwick-guild
+    scene: alderwick-guild
+    label: Wayfarers guild
+    town: 0
+    exterior: 0
+  - id: flintvale-clinic
+    scene: flintvale-clinic
+    label: Flintvale clinic
+    town: 0
+    exterior: 0
+  - id: flintvale-hall
+    scene: flintvale-hall
+    label: Stoneworkers hall
+    town: 0
+    exterior: 0
+  - id: flintvale-home
+    scene: flintvale-home
+    label: Mason home
+    town: 0
+    exterior: 0
+  - id: flintvale-shop
+    scene: flintvale-shop
+    label: Ridge provisions
+    town: 0
+    exterior: 0
+  - id: bellwater-clinic
+    scene: bellwater-clinic
+    label: Bellwater clinic
+    town: 0
+    exterior: 0
+  - id: bellwater-exchange
+    scene: bellwater-exchange
+    label: Harbor exchange
+    town: 0
+    exterior: 0
+  - id: bellwater-home
+    scene: bellwater-home
+    label: Sailor home
+    town: 0
+    exterior: 0

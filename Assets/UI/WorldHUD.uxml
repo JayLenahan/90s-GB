@@ -1,0 +1,37 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="WorldHUD.uss" />
+  <ui:VisualElement name="screen" picking-mode="Ignore">
+    <ui:VisualElement name="title" class="overlay">
+      <ui:VisualElement class="card">
+        <ui:Label text="POCKET WILDS" class="heading" />
+        <ui:Label text="THE ALDER COAST" class="eyebrow" />
+        <ui:Label text="Four towns. A road to the sea." class="body" />
+        <ui:Button name="new-game" text="New adventure" />
+        <ui:Button name="continue-game" text="Continue" />
+        <ui:Label text="Arrows / WASD: walk&#10;Z / Enter: talk · M: map · Esc: menu" class="hint" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="menu" class="overlay">
+      <ui:VisualElement class="card">
+        <ui:Label text="ADVENTURE" class="heading" />
+        <ui:Button name="resume" text="Return to world" />
+        <ui:Button name="save" text="Save game" />
+        <ui:Button name="map" text="Region map" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="region" class="overlay">
+      <ui:VisualElement class="card map-card">
+        <ui:Label text="THE ALDER COAST" class="heading" />
+        <ui:Label text="FLINTVALE ── Riverwalk ── BELLWATER&#10;     │&#10;Pinewatch Trail&#10;     │&#10;ALDERWICK&#10;     │&#10;Orchard Way&#10;     │&#10;MOSSBANK" class="map-text" />
+        <ui:Label name="location" class="hint" />
+        <ui:Button name="close-map" text="Return" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="dialogue" class="dialogue">
+      <ui:Label name="speaker" class="speaker" />
+      <ui:Label name="dialogue-text" class="body" />
+      <ui:Button name="next" text="Continue  [Z / Enter]" />
+    </ui:VisualElement>
+    <ui:VisualElement name="fade" picking-mode="Ignore" />
+  </ui:VisualElement>
+</ui:UXML>
