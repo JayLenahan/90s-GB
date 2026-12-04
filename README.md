@@ -1,6 +1,6 @@
 # Pocket Wilds — 90s GB
 
-Original handheld-style RPG world for Unity **6000.3.22f1**.
+Original Game Boy Color inspired RPG world for Unity **6000.3.22f1**.
 
 ## Play
 
@@ -29,7 +29,7 @@ Mossbank
 
 | Place | Identity | What is there |
 | --- | --- | --- |
-| Mossbank | Garden hometown | Windmill, flower gardens, home, field study house, rest house |
+| Mossbank | Garden hometown | Flower gardens, pond, home, field study house, rest house |
 | Orchard Way | Winding rural trail | Orchard rows, grass clearings, fishing pond and dock |
 | Alderwick | Market crossroads | Fountain square, seed shop, guild, homes and rest house |
 | Pinewatch Trail | Wooded ridge | Pine groves, switchbacks, lookout rock and trail markers |
@@ -37,17 +37,19 @@ Mossbank
 | Riverwalk | River crossing | Long bridge, river bend, reed clearings and fishing spot |
 | Bellwater | Harbor town | Waterfront docks, lighthouse, harbor exchange, sailor's home |
 
-Seven outdoor maps, each 40×32 tiles, plus 15 enterable building interiors. Travel is bidirectional. Signs and residents describe the routes. Rest-house nurses restore existing parties and refill capsules. Shops and guilds currently provide dialogue, not trading or quests. The lighthouse and windmill are outdoor landmarks.
+Seven compact outdoor maps (24×24 towns, 24×32 vertical routes, and a 32×24 river route), plus 15 enterable building interiors. Travel is bidirectional. Signs and residents describe the routes. Rest-house nurses restore existing parties and refill capsules. Shops and guilds currently provide dialogue, not trading or quests. The lighthouse is an outdoor landmark.
 
 ## Art and implementation
 
-Original generated world and human-character atlases are in `Assets/Resources/Art`. Point filtering and uncompressed import preserve edges. Human art includes four facing directions and alternate walking poses, plus eight NPC designs. The generated art is a first pass; it evokes handheld RPGs but is not an exact four-color hardware-authentic tileset. Terrain is drawn in code; buildings, props and people use the PNG atlases. See `Docs/Art/Generation.md` for provenance and prompts.
+Current color screenshots: `Docs/PreviewsColor/`. The earlier monochrome screenshots in `Docs/Previews/` are historical.
+
+The active sprite sheets are `Assets/Resources/Art/WorldColor.png` and `PeopleColor.png`, generated using the supplied Gold-era screenshots as style references. Runtime atlas slicing samples native-size sprites (16×20 people, 32×32 props, 64×64 buildings), uses point filtering, and renders a 160×144-style world viewport. Trees form dense borders; paths use stippled tiles; water is blue with animated ripples and rocky bank edges. The palette is full color with no green screen tint. UI panels are cream with blue accents. See `Docs/Art/ColorGeneration.md` for the prompts and provenance. Original green atlases are retained as historical assets.
 
 `Region.cs` defines map geometry, connections, interiors and dialogue. `WorldView.cs` handles scrolling, sprite rendering, movement, interactions and the region map. Collision follows each object's rectangular footprint. Rendering currently uses IMGUI; this is an exploration milestone, not a finished RPG engine or campaign.
 
 ## Saves
 
-Manual local JSON save: `Application.persistentDataPath/pocket-wilds.json`. Version 2 persists the current area and position. Version 1 saves migrate to Mossbank with the existing party retained. New adventure overwrites the prior save only when you select Save game.
+Manual local JSON save: `Application.persistentDataPath/pocket-wilds.json`. Version 3 persists the current area and position. Version 1 and 2 saves migrate safely to the new Mossbank starting position, retaining the existing party. New adventure overwrites the prior save only when you select Save game.
 
 ## Validation and builds
 

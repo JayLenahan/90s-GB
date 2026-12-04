@@ -47,143 +47,95 @@ namespace PocketWilds
     public static class Region
     {
         public static readonly Dictionary<string,Area> Areas = Build();
-        static Area New(Dictionary<string,Area> all,string id,string name,string sub,int borderArt=0)
+        static Area New(Dictionary<string,Area> all,string id,string name,string sub,int art=0,int w=24,int h=24)
         {
-            var a=new Area(id,name,sub);all.Add(id,a);
-            for(int x=0;x<40;x+=2) { a.Add(x,0,2,2,borderArt);a.Add(x,30,2,2,borderArt); }
-            for(int y=2;y<30;y+=2) { a.Add(0,y,2,2,borderArt);a.Add(38,y,2,2,borderArt); }
+            var a=new Area(id,name,sub,w,h);all.Add(id,a);
+            Grove(a,0,0,w,2,art);Grove(a,0,h-2,w,2,art);
+            Grove(a,0,2,2,h-4,art);Grove(a,w-2,2,2,h-4,art);
             return a;
         }
+        static void Grove(Area a,int x,int y,int w,int h,int art=0)
+        { for(int j=y;j<y+h;j+=2)for(int i=x;i<x+w;i+=2)a.Add(i,j,2,2,art); }
         static void Gate(Area a,int x,int y,string target,int tx,int ty)
         {
             a.props.RemoveAll(p=>x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h);
             a.Rect(x,y,1,1,Ground.Path);a.exits.Add(new Exit(x,y,target,tx,ty));
         }
         static void Connect(Area a,int ax,int ay,Area b,int bx,int by,int adx,int ady,int bdx,int bdy)
-        { Gate(a,ax,ay,b.id,bx+bdx,by+bdy);Gate(b,bx,by,a.id,ax+adx,ay+ady); }
-        static void House(Dictionary<string,Area> all,Area town,int x,int y,int art,string name,string dialogue,int npc=9)
+        {Gate(a,ax,ay,b.id,bx+bdx,by+bdy);Gate(b,bx,by,a.id,ax+adx,ay+ady);}
+        static void House(Dictionary<string,Area> all,Area town,int x,int y,int art,string name,string words,int npc=9)
         {
             var p=town.Add(x,y,4,4,art,true,name);
             string id=town.id+"-"+x+"-"+y;
-            var room=new Area(id,name,town.name,16,14);all.Add(id,room);
-            room.Rect(0,0,16,14,Ground.Floor);
-            for(int i=0;i<16;i++) { room.Rect(i,0,1,1,Ground.Wall);room.Rect(i,13,1,1,Ground.Wall); }
-            for(int j=1;j<13;j++) {room.Rect(0,j,1,1,Ground.Wall);room.Rect(15,j,1,1,Ground.Wall);}
-            room.Add(2,2,2,2,9);room.Add(11,2,2,2,11);
-            room.Add(4,4,2,1,12);room.Add(9,4,2,1,12);
-            room.Person(7,4,npc,dialogue);
-            room.Add(3,8,2,2,9);room.Add(11,8,2,2,9);
-            p.target=id;p.tx=7;p.ty=11;
-            town.Path(x+1,y+4,x+1,Math.Min(27,y+6));
-            room.Rect(7,13,1,1,Ground.Path);
-            room.exits.Add(new Exit(7,13,town.id,x+1,y+4));
+            var room=new Area(id,name,town.name,10,10);all.Add(id,room);room.Rect(0,0,10,10,Ground.Floor);
+            room.Rect(0,0,10,1,Ground.Wall);room.Rect(0,9,10,1,Ground.Wall);
+            room.Rect(0,1,1,8,Ground.Wall);room.Rect(9,1,1,8,Ground.Wall);
+            room.Add(1,1,2,2,11);room.Add(7,1,1,1,9);room.Add(7,5,1,1,9);
+            room.Person(4,3,npc,words);p.target=id;p.tx=4;p.ty=7;
+            town.Rect(x+1,y+4,2,2,Ground.Path);
+            room.Rect(4,9,1,1,Ground.Path);room.exits.Add(new Exit(4,9,town.id,x+1,y+4));
         }
         static Dictionary<string,Area> Build()
         {
             var all=new Dictionary<string,Area>();
-            var moss=New(all,"mossbank","MOSSBANK","Gardens at the beginning of the road");
-            moss.Path(19,0,19,27);moss.Path(7,18,31,18);moss.Path(7,26,31,26);
-            House(all,moss,5,11,4,"Your home","The road is yours. Visit Alderwick, Flintvale and Bellwater. Come home whenever you like.");
-            House(all,moss,26,11,4,"Gardener's cottage","Flowers follow the sun. The northern path follows the old orchard.",8);
-            House(all,moss,26,21,5,"Mossbank rest house","HEAL:Take a breath. Your companions are rested and your supplies are refilled.",13);
-            House(all,moss,5,21,7,"Field study house","We are charting the region first. Creature research will come later.",15);
-            moss.Add(7,5,3,4,14,true,"The Mossbank windmill turns above the seed gardens.");
-            for(int y=4;y<=8;y+=2) {moss.Add(27,y,2,2,9);moss.Add(30,y,2,2,9);}
-            moss.Add(22,18,1,1,8,true,"MOSSBANK / North: Orchard Way and Alderwick. M opens your region map.");
-            moss.Person(16,21,8,"My sister sells seeds in Alderwick. Follow the winding orchard trail north.");
-            moss.Person(11,18,9,"You can enter buildings by facing their front door and pressing Z.");
+            var m=New(all,"mossbank","MOSSBANK","A little town of gardens and fresh starts");
+            m.Rect(6,8,11,5,Ground.Path);m.Path(11,0,8,2);m.Path(8,2,8,9);m.Path(10,12,10,20);m.Path(4,19,19,19);
+            House(all,m,10,4,4,"Your home","The road north winds through the orchard to Alderwick. Take your time, and come home whenever you like.");
+            House(all,m,3,14,7,"Field study house","We are mapping the coast first. Creature research can wait.",15);
+            House(all,m,17,14,5,"Mossbank rest house","HEAL:A little rest goes a long way. Your companions and supplies are restored.",13);
+            House(all,m,3,3,4,"Gardener's cottage","I plant red flowers by the pond so travelers can find their way home.",8);
+            m.Rect(17,8,5,4,Ground.Water);m.Add(8,8,1,1,8,true,"MOSSBANK / North: Orchard Way / M: region map");
+            m.Add(16,7,1,1,9);m.Add(17,7,1,1,9);m.Add(16,8,1,1,9);m.Add(16,9,1,1,9);
+            Grove(m,14,2,8,4);Grove(m,2,8,4,4);Grove(m,12,14,4,4);Grove(m,2,20,20,2);
+            m.Add(4,12,3,1,12);m.Add(13,12,3,1,12);m.Person(8,11,8,"Our paths are pale, our gardens bright. Follow the northern gap in the trees.");m.Person(14,10,11,"Face a door and press Z to go inside.");
 
-            var orchard=New(all,"orchard","ORCHARD WAY","Route 01 / hedgerows and a quiet pond");
-            orchard.Path(19,31,19,25);orchard.Path(19,25,9,25);orchard.Path(9,12,9,25);orchard.Path(9,12,27,12);orchard.Path(27,5,27,12);orchard.Path(19,5,27,5);orchard.Path(19,0,19,5);
-            orchard.Rect(24,18,10,8,Ground.Water);
-            orchard.Rect(4,15,4,9,Ground.Grass);orchard.Rect(12,15,7,6,Ground.Grass);orchard.Rect(29,5,6,8,Ground.Grass);
-            for(int x=4;x<18;x+=3) {orchard.Add(x,4,2,2,0);orchard.Add(x,8,2,2,0);}
-            for(int y=15;y<27;y+=3) orchard.Add(35,y,2,2,0);
-            orchard.Add(22,23,2,2,13,false);orchard.Person(22,22,12,"I fish here for the quiet. The orchard bends west, then east, before Alderwick.");
-            orchard.Add(11,24,1,1,8,true,"ORCHARD WAY / South: Mossbank / North: Alderwick");
-            orchard.Person(24,10,8,"Leave the flowers for the next traveler.");
+            var o=New(all,"orchard","ORCHARD WAY","Route 01 / orchards and a fishing pond",0,24,32);
+            o.Path(11,31,11,26);o.Path(5,26,11,26);o.Path(5,15,5,26);o.Path(5,15,17,15);o.Path(17,7,17,15);o.Path(11,7,17,7);o.Path(11,0,11,7);
+            Grove(o,2,2,8,10);Grove(o,14,2,8,4);Grove(o,8,18,4,6);Grove(o,2,28,8,2);Grove(o,14,28,8,2);
+            o.Rect(15,20,7,7,Ground.Water);o.Rect(8,12,7,3,Ground.Grass);o.Rect(19,8,3,9,Ground.Grass);o.Rect(2,17,3,9,Ground.Grass);
+            o.Person(14,23,12,"The orchard bends around this pond. Alderwick is north, Mossbank south.");o.Add(13,24,2,2,13,false);o.Add(7,25,1,1,8,true,"ORCHARD WAY / Follow the winding path north to Alderwick.");
+            o.Add(13,8,1,1,9);o.Add(14,8,1,1,9);o.Person(16,13,8,"These trees make the best shade on a summer day.");
 
-            var alder=New(all,"alderwick","ALDERWICK","A market beneath the old trees");
-            alder.Path(19,0,19,31);alder.Path(5,16,34,16);alder.Path(8,25,30,25);
-            alder.Rect(15,11,10,10,Ground.Stone);alder.Add(18,13,3,3,10);
-            House(all,alder,5,7,6,"Seed & Sundry","The market keeps the ridge supplied. North of town, follow Pinewatch's switchbacks.",10);
-            House(all,alder,28,7,5,"Alderwick rest house","HEAL:Welcome, traveler. Your party is restored and capsules refilled.",13);
-            House(all,alder,5,21,4,"Weaver's home","Bellwater sails are woven here and carried over the ridge.",9);
-            House(all,alder,28,21,7,"Wayfarers' guild","Four towns share this road. Flintvale lies beyond Pinewatch; Bellwater is east of Flintvale.",15);
-            alder.Path(6,12,6,16);alder.Path(29,12,29,16);
-            alder.Person(16,19,10,"Market day or not, there is always someone by the fountain.");
-            alder.Person(25,13,11,"Pinewatch is longer than Orchard Way. Look for the trail markers.");
-            alder.Add(22,26,1,1,8,true,"ALDERWICK / North: Pinewatch Trail / South: Orchard Way");
-            for(int x=4;x<=34;x+=6) alder.Add(x,3,2,2,0);
+            var a=New(all,"alderwick","ALDERWICK","The market beneath the old trees");
+            a.Rect(8,8,8,9,Ground.Path);a.Path(11,0,11,8);a.Path(11,16,11,23);a.Path(4,11,19,11);a.Path(4,20,19,20);
+            House(all,a,3,5,6,"Seed & Sundry","We send seeds south and supplies north. Pinewatch starts beyond the northern trees.",10);
+            House(all,a,17,5,5,"Alderwick rest house","HEAL:Welcome to Alderwick. Rest here before the ridge.",13);
+            House(all,a,3,16,4,"Weaver's home","We weave Bellwater's sails here. Every town has a part to play.");
+            House(all,a,17,16,7,"Wayfarers' guild","North to Flintvale, then east to Bellwater. Those are the old coast roads.",15);
+            a.Add(10,10,2,2,10);a.Add(8,8,1,1,9);a.Add(15,8,1,1,9);a.Add(8,15,1,1,9);a.Add(15,15,1,1,9);
+            Grove(a,2,2,8,2);Grove(a,14,2,8,2);Grove(a,2,12,6,2);Grove(a,16,12,6,2);
+            a.Person(13,13,10,"The fountain is our meeting place. You will always find someone here.");a.Person(9,17,11,"Pinewatch's switchbacks start just north of town.");a.Add(13,20,1,1,8,true,"ALDERWICK / North: Pinewatch / South: Orchard Way");
 
-            var pine=New(all,"pinewatch","PINEWATCH TRAIL","Route 02 / forest switchbacks and ridge stones",1);
-            pine.Path(19,31,19,26);pine.Path(7,26,19,26);pine.Path(7,17,7,26);pine.Path(7,17,29,17);pine.Path(29,8,29,17);pine.Path(19,8,29,8);pine.Path(19,0,19,8);
-            for(int x=3;x<34;x+=3) if(x<17||x>21) {pine.Add(x,3,2,3,1);pine.Add(x,11,2,3,1);}
-            for(int x=11;x<33;x+=3) pine.Add(x,22,2,2,2);
-            pine.Rect(3,18,3,9,Ground.Grass);pine.Rect(23,4,10,3,Ground.Grass);pine.Rect(11,18,13,3,Ground.Grass);
-            pine.Add(5,15,1,1,8,true,"PINEWATCH / Follow the switchback east, then north to Flintvale.");
-            pine.Person(26,16,11,"The ridge shelters this forest. Flintvale's stoneworkers keep the trail clear.");
-            pine.Add(32,7,3,3,2,true,"A weathered lookout stone. You can hear the river to the east.");
+            var p=New(all,"pinewatch","PINEWATCH TRAIL","Route 02 / woodland switchbacks",1,24,32);
+            p.Path(11,31,11,27);p.Path(5,27,11,27);p.Path(5,17,5,27);p.Path(5,17,17,17);p.Path(17,8,17,17);p.Path(11,8,17,8);p.Path(11,0,11,8);
+            Grove(p,2,2,8,12,1);Grove(p,14,2,8,4,1);Grove(p,8,20,14,6,1);Grove(p,8,11,8,4,1);Grove(p,20,8,2,12,1);Grove(p,14,28,8,2,1);
+            p.Rect(2,18,3,9,Ground.Grass);p.Rect(8,15,8,2,Ground.Grass);p.Rect(14,6,6,2,Ground.Grass);
+            p.Person(15,18,11,"The trail folds back on itself. Follow it uphill to Flintvale.");p.Add(7,25,1,1,8,true,"PINEWATCH / The northern switchback leads to Flintvale.");p.Add(19,6,2,2,2,true,"The ridge stone is warm in the afternoon sun.");
 
-            var flint=New(all,"flintvale","FLINTVALE","A stone town at the foot of the ridge",2);
-            flint.Rect(3,3,34,26,Ground.Stone);flint.Path(19,31,19,16);flint.Path(5,16,39,16);flint.Path(8,25,31,25);
-            House(all,flint,5,8,5,"Flintvale rest house","HEAL:The ridge can be tiring. Rest here before crossing the river.",13);
-            House(all,flint,26,7,7,"Stoneworkers' hall","Our stone built Bellwater's lighthouse. Take the eastern road and cross the long bridge.",14);
-            House(all,flint,5,21,4,"Mason's cottage","Every wall has a story. Mine is mostly about keeping rain outside.",14);
-            House(all,flint,28,21,6,"Ridge provisions","The Riverwalk bridges are open. East takes you all the way to the sea.",10);
-            flint.Path(6,12,6,16);flint.Path(27,11,27,16);
-            for(int x=5;x<23;x+=3) flint.Add(x,3,2,2,2);
-            flint.Add(14,8,3,3,10,true,"A spring bubbles through a carved stone basin.");
-            flint.Person(22,18,14,"Welcome to Flintvale. Our quarry is north of the square; the coast road leaves east.");
-            flint.Add(34,18,1,1,8,true,"East: Riverwalk and Bellwater / South: Pinewatch and Alderwick");
+            var f=New(all,"flintvale","FLINTVALE","Stoneworkers at the foot of the ridge",2);
+            f.Rect(2,2,20,20,Ground.Stone);f.Path(11,23,11,10);f.Path(4,10,23,10);f.Path(4,19,19,19);
+            House(all,f,3,4,5,"Flintvale rest house","HEAL:Rest before the river crossing. The harbor is still a walk away.",13);
+            House(all,f,15,3,7,"Stoneworkers' hall","Our quarry stone built the lighthouse. The coast road leaves east.",14);
+            House(all,f,3,15,4,"Mason's cottage","A good wall lasts longer than the person who built it.",14);
+            House(all,f,16,15,6,"Ridge provisions","Cross Riverwalk's bridge and keep east to Bellwater.",10);
+            Grove(f,8,2,6,4,2);f.Add(8,8,2,2,10);f.Add(20,5,1,1,11);f.Add(20,6,1,1,11);Grove(f,8,14,2,4,2);Grove(f,13,14,2,4,2);
+            f.Person(15,11,14,"The east road follows the river down to the sea.");f.Add(20,12,1,1,8,true,"FLINTVALE / East: Riverwalk / South: Pinewatch");
 
-            var river=New(all,"riverwalk","RIVERWALK","Route 03 / bridges, reed banks and river islands");
-            river.Rect(15,2,7,28,Ground.Water);river.Rect(22,22,16,5,Ground.Water);
-            river.Path(0,16,11,16);river.Path(11,9,11,16);river.Path(11,9,27,9);river.Path(27,9,27,16);river.Path(27,16,39,16);
-            river.Rect(15,9,7,2,Ground.Bridge);
-            river.Rect(4,5,5,7,Ground.Grass);river.Rect(29,4,6,7,Ground.Grass);river.Rect(25,18,9,3,Ground.Grass);
-            river.Add(8,22,3,3,13,false);river.Path(11,17,11,24);
-            river.Person(10,22,12,"The river runs to Bellwater. The main crossing is north of here.");
-            river.Person(25,8,11,"Halfway across, stop and listen to the water.");
-            river.Add(29,14,1,1,8,true,"RIVERWALK / West: Flintvale / East: Bellwater");
-            for(int y=3;y<15;y+=3) river.Add(35,y,2,2,0);
+            var r=New(all,"riverwalk","RIVERWALK","Route 03 / a bridge over blue water",0,32,24);
+            r.Rect(13,2,6,20,Ground.Water);r.Path(0,10,9,10);r.Path(9,6,9,10);r.Path(9,6,23,6);r.Path(23,6,23,10);r.Path(23,10,31,10);r.Rect(13,6,6,2,Ground.Bridge);
+            Grove(r,2,2,6,6);Grove(r,20,2,10,2);Grove(r,2,14,6,8);Grove(r,26,14,4,8);
+            r.Rect(9,13,3,7,Ground.Grass);r.Rect(20,13,5,6,Ground.Grass);r.Rect(25,5,5,4,Ground.Grass);
+            r.Person(10,12,12,"The river runs straight to Bellwater. The bridge is north of me.");r.Person(21,8,11,"The sea air reaches even this far inland.");r.Add(25,11,1,1,8,true,"RIVERWALK / West: Flintvale / East: Bellwater");
 
-            var bell=New(all,"bellwater","BELLWATER","Harbor lights at the end of the road");
-            bell.Rect(26,2,12,28,Ground.Water);bell.Rect(2,27,36,3,Ground.Water);
-            bell.Path(0,16,23,16);bell.Path(12,6,12,25);bell.Path(4,24,24,24);
-            bell.Rect(24,15,10,3,Ground.Bridge);bell.Rect(22,24,8,3,Ground.Bridge);
-            House(all,bell,4,7,5,"Bellwater rest house","HEAL:You made it to the harbor. Rest as long as you need.",13);
-            House(all,bell,17,7,6,"Harbor exchange","Sailcloth from Alderwick, stone from Flintvale, seeds from Mossbank. All roads meet here.",10);
-            House(all,bell,4,19,4,"Sailor's home","At dusk the lighthouse paints the water silver.",12);
-            bell.Path(5,11,5,16);bell.Path(18,11,18,16);
-            bell.Add(20,19,3,5,15,true,"Bellwater lighthouse. Its keeper watches over the river mouth.");
-            bell.Person(30,16,12,"No ships leave today. For now, enjoy the view. The road home is always open.");
-            bell.Person(15,18,9,"Four towns, three roads, and a whole region still waiting beyond them.");
-            bell.Add(9,14,1,1,8,true,"BELLWATER / West: Riverwalk, Flintvale, and the inland towns");
-            bell.Add(24,18,1,1,11);bell.Add(25,19,1,1,11);
-            // Authored landscaping keeps roads open while giving the town blocks defined edges.
-            foreach(int x in new[]{12,15,23}) {moss.Add(x,10,2,2,0);moss.Add(x,27,2,2,0);}
-            moss.Add(13,14,2,2,9);moss.Add(23,14,2,2,9);moss.Add(13,22,2,2,9);moss.Add(23,22,2,2,9);
-            moss.Add(10,9,4,1,12);moss.Add(25,9,5,1,12);
-            moss.Add(3,17,2,2,0);moss.Add(33,17,2,2,0);
-            alder.Add(11,11,2,2,0);alder.Add(26,11,2,2,0);alder.Add(11,20,2,2,9);alder.Add(25,20,2,2,9);
-            alder.Add(14,8,2,2,9);alder.Add(23,8,2,2,9);alder.Add(11,27,2,2,0);alder.Add(25,27,2,2,0);
-            flint.Add(11,13,2,2,2);flint.Add(31,12,2,2,2);flint.Add(13,22,2,2,2);flint.Add(24,22,2,2,2);
-            flint.Add(23,10,1,1,11);flint.Add(24,11,1,1,11);
-            bell.Add(9,10,2,2,9);bell.Add(15,10,2,2,9);bell.Add(15,21,2,2,0);bell.Add(23,11,2,2,9);
-            bell.Add(18,24,1,1,11);bell.Add(19,25,1,1,11);
-            // Forest thickets make the switchbacks read as a trail, not an open field.
-            foreach(int x in new[]{10,13,16,22,25}) pine.Add(x,14,2,2,1);
-            foreach(int x in new[]{10,13,16,22,25,28,31}) pine.Add(x,28,2,2,1);
-            foreach(int y in new[]{5,8,11,20,23,26})pine.Add(34,y,2,3,1);
-            orchard.Add(12,22,2,2,0);orchard.Add(15,22,2,2,0);orchard.Add(21,15,2,2,0);
-            orchard.Add(4,26,2,2,9);orchard.Add(7,28,2,2,9);
-            Connect(moss,19,0,orchard,19,31,0,2,0,-2);
-            Connect(orchard,19,0,alder,19,31,0,2,0,-2);
-            Connect(alder,19,0,pine,19,31,0,2,0,-2);
-            Connect(pine,19,0,flint,19,31,0,2,0,-2);
-            Connect(flint,39,16,river,0,16,-2,0,2,0);
-            Connect(river,39,16,bell,0,16,-2,0,2,0);
+            var b=New(all,"bellwater","BELLWATER","Bright roofs and harbor lights");
+            b.Rect(17,2,5,20,Ground.Water);b.Rect(2,20,20,2,Ground.Water);b.Path(0,10,16,10);b.Path(9,5,9,19);b.Path(3,18,16,18);b.Rect(16,10,5,2,Ground.Bridge);b.Rect(14,19,6,2,Ground.Bridge);
+            House(all,b,3,4,5,"Bellwater rest house","HEAL:You made it to the sea. Stay and rest a while.",13);
+            House(all,b,12,4,6,"Harbor exchange","Sails from Alderwick, stone from Flintvale, seeds from Mossbank. All roads meet here.",10);
+            House(all,b,3,13,4,"Sailor's home","When the wind picks up, you can hear the lighthouse bell.",12);
+            b.Add(13,13,3,5,15,true,"Bellwater lighthouse watches over the river mouth.");b.Person(19,10,12,"No ships leave today. Enjoy the view before you head home.");b.Person(11,12,9,"This is the end of the coast road, but not the end of the world.");b.Add(7,9,1,1,8,true,"BELLWATER / West: Riverwalk and the inland towns");b.Add(16,13,1,1,11);b.Add(16,14,1,1,11);b.Add(11,7,1,1,9);b.Add(11,8,1,1,9);
+            Connect(m,11,0,o,11,31,0,2,0,-2);Connect(o,11,0,a,11,23,0,2,0,-2);
+            Connect(a,11,0,p,11,31,0,2,0,-2);Connect(p,11,0,f,11,23,0,2,0,-2);
+            Connect(f,23,10,r,0,10,-2,0,2,0);Connect(r,31,10,b,0,10,-2,0,2,0);
             return all;
         }
     }

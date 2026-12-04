@@ -15,8 +15,8 @@ namespace PocketWilds
         void Awake()
         {
             Application.runInBackground=true;
-            worldAtlas=Resources.Load<Texture2D>("Art/WorldAtlas");
-            peopleAtlas=Resources.Load<Texture2D>("Art/PeopleAtlas");
+            worldAtlas=Resources.Load<Texture2D>("Art/WorldColor");
+            peopleAtlas=Resources.Load<Texture2D>("Art/PeopleColor");
             ResetWalk();
         }
         void ResetWalk() { walkFrom=new Vector2(state.x,state.y);walkStart=-1;nextMove=Time.unscaledTime+.2f; }
@@ -40,7 +40,7 @@ namespace PocketWilds
             foreach(var exit in Current.exits)
                 if(state.x==exit.x&&state.y==exit.y) {Travel(exit.target,exit.tx,exit.ty);break;}
         }
-        void Travel(string id,int x,int y) {state.area=id;state.x=x;state.y=y;ResetWalk();}
+        void Travel(string id,int x,int y) {state.area=id;state.x=x;state.y=y;enteredAt=Time.unscaledTime;ResetWalk();}
         void Interact()
         {
             int x=state.x+(facing==2?-1:facing==3?1:0),y=state.y+(facing==1?-1:facing==0?1:0);
@@ -60,58 +60,121 @@ namespace PocketWilds
                 return;
             }
         }
+        readonly System.Collections.Generic.Dictionary<string,Texture2D> nativeSprites = new System.Collections.Generic.Dictionary<string,Texture2D>();
+        Texture2D[] terrain;
+        float enteredAt = -10;
+        static Color C(byte r,byte g,byte b) => new Color32(r,g,b,255);
         void World()
         {
-            var area=Current;
-            Vector2 pos=Position;
-            float cx=Mathf.Clamp(pos.x*16-152,0,Mathf.Max(0,area.width*16-320));
-            float cy=Mathf.Clamp(pos.y*16-104,0,Mathf.Max(0,area.height*16-224));
-            GUI.BeginGroup(new Rect(0,24,320,224));
-            Fill(0,0,320,224,new Color32(224,239,177,255));
+            if(terrain==null) MakeTerrain();
+            var area=Current;Vector2 pos=Position;
+            float cx=Mathf.Round(Mathf.Clamp(pos.x*16-72,0,Mathf.Max(0,area.width*16-160)));
+            float cy=Mathf.Round(Mathf.Clamp(pos.y*16-64,0,Mathf.Max(0,area.height*16-144)));
+            var previous=GUI.matrix;GUI.matrix=previous*Matrix4x4.Scale(new Vector3(2,2,1));
+            GUI.BeginGroup(new Rect(0,0,160,144));
+            Fill(0,0,160,144,C(28,40,56));
             for(int y=0;y<area.height;y++)for(int x=0;x<area.width;x++)
             {
-                float px=Mathf.Round(x*16-cx),py=Mathf.Round(y*16-cy);
-                if(px < -16 || px>320 || py < -16 || py>224)continue;
+                float px=x*16-cx,py=y*16-cy;
+                if(px < -16 || px>=160 || py < -16 || py>=144)continue;
                 Ground tile=area.tiles[x,y];
-                Color shade=tile==Ground.Water?new Color32(71,102,74,255):tile==Ground.Path?new Color32(205,216,151,255):tile==Ground.Stone?new Color32(169,188,137,255):tile==Ground.Floor?new Color32(205,216,151,255):new Color32(224,239,177,255);
-                Fill(px,py,16,16,shade);
-                if(tile==Ground.Wall) {Fill(px,py,16,16,dark);Fill(px+1,py+3,14,9,mid);Fill(px+1,py+13,14,2,ink);}
-                else if(tile==Ground.Water)
-                {float shift=(int)(Time.unscaledTime*2)%2;Fill(px+3+shift,py+5,7,1,mid);Fill(px+8-shift,py+11,5,1,light);}
-                else if(tile==Ground.Bridge) { Fill(px,py,16,16,dark);for(int i=1;i<16;i+=4) Fill(px+1,py+i,14,3,light); }
-                else if(tile==Ground.Grass) Atlas(worldAtlas,3,new Rect(px,py,16,16));
-                else if(tile==Ground.Stone||tile==Ground.Floor) {Fill(px,py+15,16,1,mid);Fill(px+15,py,1,16,mid);}
-                else if(tile==Ground.Meadow && (x*7+y*3)%9==0) {Fill(px+4,py+7,1,2,mid);Fill(px+7,py+10,2,1,mid);}
-                else if(tile==Ground.Path && (x+y)%3==0) {Fill(px+5,py+9,1,1,dark);Fill(px+11,py+4,1,1,mid);}
+                GUI.DrawTexture(new Rect(px,py,16,16),terrain[(int)tile]);
+                if(tile==Ground.Grass) Atlas(worldAtlas,3,new Rect(px,py,16,16));
+                if(tile==Ground.Water)
+                {
+                    int phase=(int)(Time.unscaledTime*2)%2;
+                    Fill(px+3+phase*3,py+3,2,1,C(174,207,255));Fill(px+9-phase*2,py+11,2,1,C(174,207,255));
+                    // Rock banks follow the water boundary; bridge ends remain open.
+                    if(y>0 && Shore(area.tiles[x,y-1])) Bank(px,py,16,3);
+                    if(y+1<area.height && Shore(area.tiles[x,y+1])) Bank(px,py+13,16,3);
+                    if(x>0 && Shore(area.tiles[x-1,y])) Bank(px,py,3,16);
+                    if(x+1<area.width && Shore(area.tiles[x+1,y])) Bank(px+13,py,3,16);
+                }
             }
-            // Sort tall objects and people by their feet, so foreground canopies occlude the player.
             var props=new System.Collections.Generic.List<Prop>(area.props);
             props.Sort((a,b)=>(a.y+a.h).CompareTo(b.y+b.h));
             bool drawn=false;
             foreach(var p in props)
             {
                 if(!drawn&&p.y+p.h>pos.y+1) {DrawPlayer(pos,cx,cy);drawn=true;}
-                float px=Mathf.Round(p.x*16-cx),py=Mathf.Round(p.y*16-cy);
-                if(p.person) Atlas(peopleAtlas,p.art,new Rect(px-4,py-12,24,28));
+                float px=p.x*16-cx,py=p.y*16-cy;
+                if(px+p.w*16 < 0 || px>=160 || py+p.h*16 < 0 || py>160)continue;
+                if(p.person) Atlas(peopleAtlas,p.art,new Rect(px,py-4,16,20));
+                else if(p.art==0||p.art==1) Atlas(worldAtlas,p.art,new Rect(px-2,py-4,p.w*16+4,p.h*16+4));
                 else Atlas(worldAtlas,p.art,new Rect(px,py,p.w*16,p.h*16));
             }
             if(!drawn) DrawPlayer(pos,cx,cy);
             GUI.EndGroup();
-            Fill(0,0,320,24,light);Label(8,3,245,20,area.name);
-            if(Btn(272,2,42,20,"MAP"))mode="region";
-            Fill(0,248,320,40,light);Fill(0,248,320,1,ink);
-            Label(8,251,308,17,area.subtitle);
-            Label(8,269,308,18,"WASD / arrows: walk   Z: talk / enter   M: map   Esc: menu");
+            GUI.matrix=previous;
+            if(Time.unscaledTime-enteredAt<1.8f && mode=="world")
+            {Panel(6,6,Mathf.Min(300,Current.name.Length*8+20),24);Label(14,9,280,19,Current.name);}
+        }
+        bool Shore(Ground tile) => tile!=Ground.Water && tile!=Ground.Bridge;
+        void Bank(float x,float y,int w,int h)
+        {
+            Fill(x,y,w,h,C(89,64,38));
+            if(w>h)for(int i=0;i<w;i+=4)Fill(x+i,y+1,3,1,C(215,166,76));
+            else for(int i=0;i<h;i+=4)Fill(x+1,y+i,1,3,C(215,166,76));
+        }
+        void MakeTerrain()
+        {
+            terrain=new Texture2D[9];
+            for(int t=0;t<terrain.Length;t++)
+            {
+                var tile=(Ground)t;var tex=new Texture2D(16,16,TextureFormat.RGBA32,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+                Color ground=tile==Ground.Path?C(224,242,205):tile==Ground.Water?C(66,101,235):tile==Ground.Stone?C(218,210,190):tile==Ground.Floor?C(241,216,160):tile==Ground.Wall?C(118,115,144):tile==Ground.Bridge?C(172,103,42):C(143,222,72);
+                for(int y=0;y<16;y++)for(int x=0;x<16;x++)tex.SetPixel(x,y,ground);
+                for(int i=0;i<14;i++)
+                {
+                    int x=(i*7+3)%16,y=(i*11+i/3)%16;
+                    if(tile==Ground.Meadow||tile==Ground.Grass)
+                    {tex.SetPixel(x,y,C(87,180,58));tex.SetPixel((x+1)%16,(y+1)%16,C(185,247,111));}
+                    if(tile==Ground.Path) {tex.SetPixel(x,y,C(172,193,154)); if(i%3==0)tex.SetPixel(x,(y+1)%16,C(247,253,226));}
+                }
+                if(tile==Ground.Stone||tile==Ground.Floor)
+                    for(int x=0;x<16;x++){tex.SetPixel(x,0,C(190,174,143));if(x%8==0)for(int y=0;y<16;y++)tex.SetPixel(x,y,C(216,196,162));}
+                if(tile==Ground.Bridge)
+                    for(int y=0;y<16;y++)for(int x=0;x<16;x++)if(y%4==0)tex.SetPixel(x,y,C(85,48,33));else if(y%4==1)tex.SetPixel(x,y,C(234,177,85));
+                if(tile==Ground.Wall)
+                    for(int x=0;x<16;x++){tex.SetPixel(x,0,C(56,48,74));tex.SetPixel(x,14,C(218,217,229));}
+                tex.Apply();terrain[t]=tex;
+            }
         }
         void DrawPlayer(Vector2 pos,float cx,float cy)
         {
             int frame=(Time.unscaledTime-walkStart<StepTime && (state.x+state.y)%2==0)?4:0;
-            Atlas(peopleAtlas,facing+frame,new Rect(Mathf.Round(pos.x*16-cx)-4,Mathf.Round(pos.y*16-cy)-12,24,28));
+            Atlas(peopleAtlas,facing+frame,new Rect(Mathf.Round(pos.x*16-cx),Mathf.Round(pos.y*16-cy)-4,16,20));
         }
         void Atlas(Texture2D texture,int index,Rect destination)
         {
             if(texture==null)return;
-            GUI.DrawTextureWithTexCoords(destination,texture,new Rect((index%4)*.25f,1-(index/4+1)*.25f,.25f,.25f));
+            string key=texture.name+index;
+            if(!nativeSprites.TryGetValue(key,out var sprite))
+            {
+                // Slice the sheet into native-size textures before display scaling.
+                // Texture sampling, rather than high-resolution GUI drawing, keeps every visible pixel crisp.
+                int cellW=texture.width/4,cellH=texture.height/4;
+                int ox=index%4*cellW,oy=(3-index/4)*cellH;
+                int minX=cellW,minY=cellH,maxX=0,maxY=0;
+                for(int y=0;y<cellH;y++)for(int x=0;x<cellW;x++)
+                    if(texture.GetPixel(ox+x,oy+y).a>.5f){minX=Math.Min(minX,x);maxX=Math.Max(maxX,x);minY=Math.Min(minY,y);maxY=Math.Max(maxY,y);}
+                bool human=texture.name.Contains("People");
+                bool building=index>=4&&index<=7;
+                int w=human?16:building?64:32,h=human?20:building?64:32;
+                sprite=new Texture2D(w,h,TextureFormat.RGBA32,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+                for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+                {
+                    var color=texture.GetPixel(ox+minX+Mathf.Min(maxX-minX,(int)((x+.5f)*(maxX-minX+1)/w)),oy+minY+Mathf.Min(maxY-minY,(int)((y+.5f)*(maxY-minY+1)/h)));
+                    color.a=color.a>.5f?1:0;sprite.SetPixel(x,y,color);
+                }
+                sprite.Apply();nativeSprites.Add(key,sprite);
+            }
+            GUI.DrawTexture(destination,sprite);
+        }
+        void OnDestroy()
+        {
+            foreach(var texture in nativeSprites.Values)Destroy(texture);
+            if(terrain!=null)foreach(var texture in terrain)Destroy(texture);
         }
         void RegionMap()
         {

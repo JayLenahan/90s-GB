@@ -13,12 +13,12 @@ namespace PocketWilds
             int option=Array.IndexOf(args,"--capture-tour");
             if(option<0||option+1>=args.Length)yield break;
             string folder=args[option+1];Directory.CreateDirectory(folder);
-            string[] areas={"mossbank","orchard","alderwick","pinewatch","flintvale","riverwalk","bellwater","mossbank-5-11"};
-            int[] x={19,17,19,21,23,18,21,7}, y={18,17,18,17,16,10,17,9};
+            string[] areas={"mossbank","orchard","alderwick","pinewatch","flintvale","riverwalk","bellwater","mossbank-10-4"};
+            int[] x={12,15,12,16,15,16,15,4}, y={9,17,14,17,10,7,11,7};
             for(int i=0;i<areas.Length;i++)
             {
                 mode="world";Travel(areas[i],x[i],y[i]);
-                yield return new WaitForSeconds(.4f);
+                yield return new WaitForSeconds(2f);
                 yield return new WaitForEndOfFrame();
                 ScreenCapture.CaptureScreenshot(Path.Combine(folder,areas[i]+".png"));
                 yield return new WaitForSeconds(.3f);

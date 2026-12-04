@@ -5,10 +5,10 @@ namespace PocketWilds
 {
     public partial class PocketGame : MonoBehaviour
     {
-        readonly Color light = new Color32(224, 239, 177, 255);
-        readonly Color mid = new Color32(145, 174, 105, 255);
-        readonly Color dark = new Color32(71, 102, 74, 255);
-        readonly Color ink = new Color32(32, 56, 47, 255);
+        readonly Color light = new Color32(250, 250, 235, 255);
+        readonly Color mid = new Color32(118, 174, 239, 255);
+        readonly Color dark = new Color32(59, 81, 134, 255);
+        readonly Color ink = new Color32(31, 32, 48, 255);
         readonly string[] species = { "Spriglet", "Embercub", "Ripplefin" };
         GameState state = new GameState();
         Creature wild;
@@ -50,7 +50,7 @@ namespace PocketWilds
         {
             Label(28, 30, 280, 30, "POCKET WILDS", heading);
             Label(30, 60, 270, 30, "A Game Boy inspired creature adventure");
-            Atlas(Resources.Load<Texture2D>("Art/WorldAtlas"), 4, new Rect(116, 87, 88, 88));
+            Atlas(Resources.Load<Texture2D>("Art/WorldColor"), 4, new Rect(116, 87, 88, 88));
             if (Btn(80, 184, 160, 25, "New adventure")) { state = new GameState(); active = 0; mode = "world"; ResetWalk(); }
             if (Btn(80, 216, 160, 25, "Continue adventure"))
             {
@@ -138,7 +138,7 @@ namespace PocketWilds
             else
             {
                 foreach (var c in state.party) c.hp = c.MaxHp;
-                state.area = "mossbank"; state.x = 19; state.y = 23; ResetWalk();
+                state.area = "mossbank"; state.x = 12; state.y = 9; ResetWalk();
                 Say("Your party fainted. You returned to Mossbank and recovered.");
             }
         }
